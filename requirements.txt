@@ -1,0 +1,8 @@
+yapcad>=1.2
+numpy
+scipy
+trimesh
+shapely
+networkx
+rtree
+fast-simplification
