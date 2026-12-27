@@ -32,6 +32,16 @@ finger.
 Width goes up two rows at a time, about 13 mm of girth when fully opened, so
 the fit is a little loose more often than not.
 
+`tools/simulate.py` tests that with a different method. It lets every ring of a
+test finger move as a rigid body in MuJoCo and swells a bar inside until the mail
+locks:
+
+| Sized for | Rows | Formula says it locks at | Simulation |
+|---|---|---|---|
+| 55 mm | 11 | 60 mm | 58 to 60 mm |
+| 68 mm | 13 | 74 mm | 72 to 74 mm |
+| 72 mm | 15 | 88 mm | 86 to 88 mm |
+
 ## Known compromises
 
 - The palm is roomy. Each finger brings two walls of mail, and four of them side

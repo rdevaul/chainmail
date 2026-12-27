@@ -77,6 +77,17 @@ to slice. The build stops with an error unless:
 The rings come in four shapes, so the build meshes each once and copies it. The
 field check is what shows the copies add up to the design.
 
+To check a finger size, grow a bar inside it until the mail locks:
+
+```bash
+pip install mujoco
+python tools/simulate.py --girth 68
+```
+
+At the default size a 68 mm finger locks at about 73 mm, so it should pass with
+about 5 mm to spare. The simulated rings are rigid, smooth and exactly to size,
+which printed ones are not.
+
 ## Print
 
 - PLA, 0.4 mm nozzle, 0.2 mm layers, 100% infill, **supports off**.
