@@ -8,7 +8,8 @@ PLA on a Bambu Lab X2D.
 ![The glove as it prints](docs/images/glove.png)
 
 At the default size it is 2,648 rings, 197 x 237 x 14 mm and about 173 g of PLA.
-**It has not been printed yet.** Print the test finger first.
+The test finger has printed and worked on an X2D. **The whole glove has not been
+printed yet**, so start with the test finger.
 
 ## How it works
 
