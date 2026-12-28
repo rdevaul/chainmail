@@ -63,13 +63,16 @@ command taut_stretch(wire: float, gap: float) -> float:
 
 # ---- Sizing -----------------------------------------------------------------
 
+# Length round the middle of the mail when it is opened over `girth`: it stands
+# about 0.66 of a ring radius off the skin.
+command tube_midline(girth: float, wire: float, gap: float) -> float:
+    emit girth + 2.0 * pi() * 0.66 * ring_radius(wire, gap)
+
 # Rows from fold to fold for a tube that opens no further than `stretch` going
-# over `girth`.  Opened out, the middle of the mail stands about 0.66 of a ring
-# radius off the skin.  Always odd, so the folds on both edges lean outward and
-# the edge wraps the finger.
+# over `girth`.  Always odd, so the folds on both edges lean
+# outward and the edge wraps the finger.
 command tube_rows(girth: float, stretch: float, wire: float, gap: float) -> int:
-    let round_trip: float = girth + 2.0 * pi() * 0.66 * ring_radius(wire, gap)
-    let half: float = round_trip / (2.0 * row_pitch(wire, gap) * stretch)
+    let half: float = tube_midline(girth, wire, gap) / (2.0 * row_pitch(wire, gap) * stretch)
     emit 2 * ceil((half - 1.0) / 2.0) + 1
 
 command nearest_even(v: float) -> int:
@@ -90,12 +93,25 @@ command tip_line(tip: float, half: float, off: float) -> float:
     let q: float = off / half
     emit tip - 0.7 * half * (1.0 - sqrt(max(1.0 - q * q, 0.0)))
 
+# How far to the side of the thumb crotch the edge must stay, `drop` below it.
+# Rows open by `stretch` across the hand and not at all along it, so the points
+# `reach` from the crotch when worn lie on an ellipse in the flat pattern.  Past
+# its steep part the edge leaves on a tangent, 2 across for 1 down, so that the
+# thumb slides into its pad instead of catching on a shelf.
+command pad_edge(drop: float, reach: float, stretch: float) -> float:
+    let side: float = reach / stretch
+    let tangent: float = sqrt(side * side + 4.0 * reach * reach)
+    if drop > 2.0 * reach * reach / tangent:
+        emit tangent - 2.0 * drop
+    emit side * sqrt(1.0 - drop * drop / (reach * reach))
+
 # ---- The pattern ------------------------------------------------------------
 # One entry per ring site: [row, position, 1 for mail or 2 for a fold].
 
 command glove_sites(rows: list<int>, tips: list<float>, crotch: float,
                     thumb_crotch: float, little_drop: float, cuff: float,
-                    cuff_rows: int, wire: float, gap: float) -> list<list<int>>:
+                    cuff_rows: int, thumb_reach: float, stretch: float,
+                    wire: float, gap: float) -> list<list<int>>:
     let px: float = ring_pitch(wire, gap)
     let py: float = row_pitch(wire, gap)
     let starts: list<int> = finger_starts(rows)
@@ -104,6 +120,8 @@ command glove_sites(rows: list<int>, tips: list<float>, crotch: float,
     let lose: int = last - cuff_rows
     let cuff_left: int = nearest_even(0.68 * lose)
     let cuff_right: int = cuff_left + cuff_rows
+    # Row of the thumb crotch, midway between the thumb and the index finger.
+    let fork: float = rows[0] + 1.5
     let top: float = max(tips[0], tips[1], tips[2], tips[3], tips[4])
     let count: int = ceil(top / px) + 2
 
@@ -122,6 +140,11 @@ command glove_sites(rows: list<int>, tips: list<float>, crotch: float,
                 if y <= thumb_crotch:
                     let t: float = min(max((y - cuff) / (thumb_crotch - cuff), 0.0), 1.0)
                     left = nearest_even(cuff_left * (1.0 - t))
+                    # Keep the edge clear of the thumb's base, then ease into
+                    # the cuff.
+                    let out: float = pad_edge(thumb_crotch - y, thumb_reach, stretch)
+                    left = min(left, 2 * floor((fork - out / py) / 2.0))
+                    left = max(left, 0)
                 let s: float = min(max((y - cuff) / (0.85 * crotch - cuff), 0.0), 1.0)
                 let right: int = nearest_even(cuff_right + (last - cuff_right) * s - 1.0) + 1
                 let ceiling: float = crotch
@@ -215,6 +238,7 @@ command GLOVE_SITES(
     hand_girth: float = 255.0, little_drop: float = 8.0,
     cuff_length: float = 30.0, tip_ease: float = 4.0,
     stretch: float = 1.34, cuff_stretch: float = 1.34,
+    thumb_pad: float = 1.05,
     wire: float = 1.6, gap: float = 0.4
 ) -> list<list<int>>:
     require wire >= 1.2 and gap >= 0.25
@@ -234,7 +258,9 @@ command GLOVE_SITES(
                              crotch + ring_length + tip_ease,
                              crotch - little_drop + little_length + tip_ease]
     emit glove_sites(rows, tips, crotch, thumb_crotch, little_drop, cuff_length,
-                     tube_rows(hand_girth, cuff_stretch, wire, gap), wire, gap)
+                     tube_rows(hand_girth, cuff_stretch, wire, gap),
+                     thumb_pad * tube_midline(thumb_girth, wire, gap) / 2.0,
+                     stretch, wire, gap)
 
 # The glove.  Girths are taken round the widest knuckle of each finger; lengths
 # from the finger's base crease to its tip; palm_length from the wrist crease to
@@ -251,13 +277,14 @@ command MAKE_GLOVE(
     hand_girth: float = 255.0, little_drop: float = 8.0,
     cuff_length: float = 30.0, tip_ease: float = 4.0,
     stretch: float = 1.34, cuff_stretch: float = 1.34,
+    thumb_pad: float = 1.05,
     wire: float = 1.6, gap: float = 0.4, foot: float = 0.3, tab: float = 0.6
 ) -> solid:
     let sites: list<list<int>> = GLOVE_SITES(
         thumb_girth, index_girth, middle_girth, ring_girth, little_girth,
         thumb_length, index_length, middle_length, ring_length, little_length,
         palm_length, thumb_base, hand_girth, little_drop, cuff_length,
-        tip_ease, stretch, cuff_stretch, wire, gap)
+        tip_ease, stretch, cuff_stretch, thumb_pad, wire, gap)
     emit lay_rings(sites, wire, gap, foot, tab)
 
 # One finger with an open end, to print first.  It checks the bed grip, that the

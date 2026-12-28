@@ -48,7 +48,7 @@ def node_of(solid):
     return as_parts(solid)[0].node
 
 
-def fit(params, wg, py):
+def fit(params, wg, py, sites, pos):
     """How far each tube has to open over the girth it was sized for."""
     r, taut = run("ring_radius", wg), run("taut_stretch", wg)
     girths = {"thumb": 72.0, "index": 68.0, "middle": 68.0, "ring": 63.0,
@@ -60,6 +60,23 @@ def fit(params, wg, py):
         need = (girth + 2 * np.pi * 0.66 * r) / (2 * rows * py)
         print(f"  {part:6s} {girth:5.0f} mm: {rows} rows, opens {need:.2f}x "
               f"of {taut:.2f}x")
+        if part == "thumb":
+            thumb, thumb_rows, across = girth, rows, limit
+
+    # The thumb also has to fit where it leaves the hand: from its crotch to
+    # the nearest point on the glove's outer edge, opened as far as allowed.
+    crotch = params.get("cuff_length", 30.0) + params.get("thumb_base", 62.0)
+    fold = sites[:, 2] == 2
+    fork = fold & (sites[:, 0] >= thumb_rows) & (sites[:, 0] <= thumb_rows + 3)
+    fork = pos[fork & (pos[:, 1] > crotch - 12)]
+    fork = fork[fork[:, 1] < fork[:, 1].min() + 6]
+    edge = pos[fold & (pos[:, 0] < fork[:, 0].min() - 15) & (pos[:, 1] < crotch)]
+    gap = edge[None] - fork[:, None]
+    flat = np.linalg.norm(gap, axis=2).min()
+    worn = np.linalg.norm(gap * (across, 1.0), axis=2).min()
+    half = (thumb + 2 * np.pi * 0.66 * r) / 2
+    return check.line("the thumb's base is wide enough", worn >= half,
+                      f"{flat:.1f} mm flat, {worn:.1f} opened, {half:.1f} needed")
 
 
 def ring_mesh(kind, side, ring, cell):
@@ -114,7 +131,7 @@ def main():
                         run("sheet_height", wg), **ring)
     ok = model.report()
     if a.command == "MAKE_GLOVE":
-        fit(params, wg, py)
+        ok &= fit(params, wg, py, sites, pos)
 
     parts, volume = [], 0.0
     for kind in (1, 2):

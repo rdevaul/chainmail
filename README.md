@@ -7,7 +7,7 @@ PLA on a Bambu Lab X2D.
 
 ![The glove as it prints](docs/images/glove.png)
 
-At the default size it is 2,594 rings, 197 x 237 x 14 mm and about 170 g of PLA.
+At the default size it is 2,648 rings, 197 x 237 x 14 mm and about 173 g of PLA.
 **It has not been printed yet.** Print the test finger first.
 
 ## How it works
@@ -50,6 +50,7 @@ Other parameters, passed with `--param NAME=VALUE`:
 | `gap` | 0.4 | clearance between wires, and between the sheets |
 | `stretch` | 1.34 | how far a finger may open over its knuckle; lower is looser |
 | `cuff_stretch` | 1.34 | the same for the cuff over the hand |
+| `thumb_pad` | 1.05 | room round the base of the thumb, as a multiple of what its girth needs |
 | `tab` | 0.6 | snap tab thickness; thinner snaps more easily |
 | `foot` | 0.3 | how much is trimmed off to stand each ring on the bed |
 | `cuff_length`, `tip_ease`, `little_drop` | 30, 4, 8 | outline |
@@ -70,6 +71,7 @@ to slice. The build stops with an error unless:
 
 - all wires clear each other by `gap`;
 - the rings form one fabric, and each holds at least four others;
+- the thumb's base, from its crotch to the outer edge, is as wide as its girth needs;
 - it fits the 256 x 256 mm bed;
 - no layer of any ring starts in mid-air;
 - the STL matches the yapCAD field of the whole glove.

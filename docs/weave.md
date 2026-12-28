@@ -32,7 +32,13 @@ finger.
 Width goes up two rows at a time, about 13 mm of girth when fully opened, so
 the fit is a little loose more often than not.
 
-`tools/simulate.py` tests that with a different method. It lets every ring of a
+Below its crotch the thumb is no longer a tube, but it still has to pass. Rows
+open across the hand and hardly at all along it, so the points far enough from the
+crotch to let the thumb through lie on an ellipse in the flat pattern: wide by
+`reach / stretch`, tall by `reach`, where `reach` is half the thumb's mid-line. The
+outer edge stays outside it, then runs into the cuff on a tangent.
+
+`tools/simulate.py` tests the finger sizes with a different method. It lets every ring of a
 test finger move as a rigid body in MuJoCo and swells a bar inside until the mail
 locks:
 
