@@ -114,7 +114,7 @@ def main():
         k, v = p.split("=", 1)
         params[k] = float(v)
     params = {k: float(v) for k, v in params.items()}
-    ring = {"wire": 1.6, "gap": 0.4, "foot": 0.3, "tab": 0.6}
+    ring = {"wire": 1.6, "gap": 0.4, "foot": 0.45, "tab": 0.6}
     ring.update({k: params[k] for k in ring if k in params})
 
     t = time.time()

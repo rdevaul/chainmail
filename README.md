@@ -8,7 +8,7 @@ PLA on a Bambu Lab X2D.
 ![The glove as it prints](docs/images/glove.png)
 
 At the default size it is 2,648 rings, 197 x 237 x 14 mm and about 173 g of PLA.
-The test finger has printed and worked on an X2D. **The whole glove has not been
+The test finger has printed and worked on an X2D, with the smaller 0.3 mm foot. **The whole glove has not been
 printed yet**, so start with the test finger.
 
 ## How it works
@@ -53,7 +53,7 @@ Other parameters, passed with `--param NAME=VALUE`:
 | `cuff_stretch` | 1.34 | the same for the cuff over the hand |
 | `thumb_pad` | 1.05 | room round the base of the thumb, as a multiple of what its girth needs |
 | `tab` | 0.6 | snap tab thickness; thinner snaps more easily |
-| `foot` | 0.3 | how much is trimmed off to stand each ring on the bed |
+| `foot` | 0.45 | how much is trimmed off to stand each ring on the bed |
 | `cuff_length`, `tip_ease`, `little_drop` | 30, 4, 8 | outline |
 
 ## Build
@@ -93,10 +93,21 @@ which printed ones are not.
 
 ## Print
 
-- PLA, 0.4 mm nozzle, 0.2 mm layers, 100% infill, **supports off**.
-- Use a clean textured plate, and add an outer brim: each ring holds on by about
-  5 mm², and PrusaSlicer warns about bed adhesion.
-- Turn on avoid crossing walls, to keep strings from tying rings together.
+- PLA, 0.4 mm nozzle, 0.2 mm layers, 100% infill, **supports off**. The design
+  holds itself up, and support would grow between the rings and jam them.
+- **Use a brim: outer only, 4 mm wide, 0.1 mm gap.** Each ring stands on its own
+  small foot, 1,468 of them in a large glove, and one that lifts can spoil the
+  print. The brims run together into one sheet that braces every foot, and it is
+  meant to peel off in one piece.
+- **Set elephant foot compensation to 0.** The usual 0.15 mm takes about a
+  quarter off feet this small.
+- Print the first layer at 20 mm/s, on a washed plate.
+- On a dual-nozzle X2D, use the main (left) nozzle, which is direct drive.
+
+`slicer/` has OrcaSlicer presets with all of this for the X2D: a process and a
+Bambu PLA Translucent filament. Import them with File > Import > Import Configs.
+They are untested on a printer so far.
+
 - The test finger sliced at about 1 h 25 min in PrusaSlicer with speeds guessed
   for the X2D. The glove has 17 times as many rings, so expect around a day.
   Bambu Studio will give a better figure.

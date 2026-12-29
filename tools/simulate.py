@@ -37,7 +37,7 @@ def main():
     a = ap.parse_args()
 
     wg = {"wire": a.wire, "gap": a.gap}
-    foot, w = 0.3, a.wire / 2
+    foot, w = 0.45, a.wire / 2
     sites = np.array(run("FINGER_SITES", dict(wg, girth=a.girth, length=a.length,
                                               stretch=a.stretch)))
     px, py, r, h = (run(c, wg) for c in ("ring_pitch", "row_pitch",

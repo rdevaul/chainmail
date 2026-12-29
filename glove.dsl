@@ -278,7 +278,7 @@ command MAKE_GLOVE(
     cuff_length: float = 30.0, tip_ease: float = 4.0,
     stretch: float = 1.34, cuff_stretch: float = 1.34,
     thumb_pad: float = 1.05,
-    wire: float = 1.6, gap: float = 0.4, foot: float = 0.3, tab: float = 0.6
+    wire: float = 1.6, gap: float = 0.4, foot: float = 0.45, tab: float = 0.6
 ) -> solid:
     let sites: list<list<int>> = GLOVE_SITES(
         thumb_girth, index_girth, middle_girth, ring_girth, little_girth,
@@ -322,7 +322,7 @@ command finger_on(j: int, i: int, rows: int, length: float, px: float,
 
 command MAKE_TEST_FINGER(girth: float = 68.0, length: float = 50.0,
                          stretch: float = 1.34, wire: float = 1.6,
-                         gap: float = 0.4, foot: float = 0.3,
+                         gap: float = 0.4, foot: float = 0.45,
                          tab: float = 0.6) -> solid:
     emit lay_rings(FINGER_SITES(girth, length, stretch, wire, gap),
                    wire, gap, foot, tab)
