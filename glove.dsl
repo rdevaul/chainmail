@@ -14,8 +14,10 @@ module chainmail_glove
 #      That double ring is linked into both sheets, so it closes the edge.
 #    * At the hem nothing is joined, and that is where the hand goes in.
 #
-#  Every lower ring stands on the bed, so nothing is printed in mid-air and
-#  the slicer's own supports stay off.
+#  Every lower ring stands on a thin base sheet, on a thin
+#  ridge that runs along the whole row.  The sheet is solid, so the first layer
+#  is plain side-by-side lines that hold the bed, and it peels off afterwards.  Nothing
+#  is printed in mid-air, and the slicer's own supports stay off.
 #
 #  Axes: x across the hand (thumb at low x), y from hem to fingertips, z up.
 #  Rows of rings run along the fingers.  Neighbouring rows lean opposite ways
@@ -177,10 +179,22 @@ command glove_sites(rows: list<int>, tips: list<float>, crotch: float,
 
 # ---- The rings --------------------------------------------------------------
 
+# Room between the base sheet and the rings: one layer.
+command base_gap() -> float:
+    emit 0.2
+
 # (box() is centred on the origin.)  One site's worth of printing: a lower ring with a flat foot, the mirrored
 # ring above it, and the tab (kind 1) or neck (kind 2) between them.  `side` is
-# +1 when the lower ring leans up towards +x.
+# +1 when the lower ring leans up towards +x.  With a base sheet the pair stands
+# base + base_gap() up, on one of the sheet's ridges.
 command ring_pair(kind: int, side: float, wire: float, gap: float, foot: float,
+                  tab: float, base: float) -> solid:
+    let pair: solid = bare_pair(kind, side, wire, gap, foot, tab)
+    if base <= 0.0:
+        emit pair
+    emit translate(pair, 0.0, 0.0, base + base_gap())
+
+command bare_pair(kind: int, side: float, wire: float, gap: float, foot: float,
                   tab: float) -> solid:
     let r: float = ring_radius(wire, gap)
     let w: float = wire / 2.0
@@ -204,14 +218,40 @@ command ring_pair(kind: int, side: float, wire: float, gap: float, foot: float,
     emit union(lower, upper, translate(box(tab, 4.0 * tab, gap + 0.5 * wire),
                                        crown, 0.0, mid))
 
-command lay_rings(sites: list<list<int>>, wire: float, gap: float, foot: float,
-                  tab: float) -> solid:
+# The base sheet: a tile under each foot, wide enough to run into its
+# neighbours.  Each is [centre x, centre y, width, length].
+command base_tiles(sites: list<list<int>>, wire: float, gap: float) -> list<list<float>>:
     let px: float = ring_pitch(wire, gap)
     let py: float = row_pitch(wire, gap)
-    let mail_even: solid = ring_pair(1, -1.0, wire, gap, foot, tab)
-    let mail_odd: solid = ring_pair(1, 1.0, wire, gap, foot, tab)
-    let fold_even: solid = ring_pair(2, -1.0, wire, gap, foot, tab)
-    let fold_odd: solid = ring_pair(2, 1.0, wire, gap, foot, tab)
+    let heel: float = ring_radius(wire, gap) * cos(radians(lean()))
+    let tiles: list<list<float>> = []
+    for s in sites:
+        let odd: float = 1.0 if s[0] % 2 != 0 else 0.0
+        tiles = append(tiles, [s[0] * py + heel * (1.0 - 2.0 * odd),
+                               (s[1] + 0.5 * odd) * px, 3.0 * py, 1.2 * px])
+    emit tiles
+
+# The ridges on the sheet.  They run from foot to foot along a row and stop short
+# under the middle of each, so that a ring pair is held by both ends of its foot,
+# on about half the area of its wire, and lets go before the ring breaks.
+command base_ridges(sites: list<list<int>>, wire: float, gap: float) -> list<list<float>>:
+    let notch: float = 2.0
+    let half: float = 1.05 * ring_pitch(wire, gap) / 2.0
+    let off: float = (half + notch / 2.0) / 2.0
+    let ridges: list<list<float>> = []
+    for t in base_tiles(sites, wire, gap):
+        ridges = append(ridges, [t[0], t[1] - off, 0.6, half - notch / 2.0])
+        ridges = append(ridges, [t[0], t[1] + off, 0.6, half - notch / 2.0])
+    emit ridges
+
+command lay_rings(sites: list<list<int>>, wire: float, gap: float, foot: float,
+                  tab: float, base: float) -> solid:
+    let px: float = ring_pitch(wire, gap)
+    let py: float = row_pitch(wire, gap)
+    let mail_even: solid = ring_pair(1, -1.0, wire, gap, foot, tab, base)
+    let mail_odd: solid = ring_pair(1, 1.0, wire, gap, foot, tab, base)
+    let fold_even: solid = ring_pair(2, -1.0, wire, gap, foot, tab, base)
+    let fold_odd: solid = ring_pair(2, 1.0, wire, gap, foot, tab, base)
     let rings: list<solid> = []
     for s in sites:
         let x: float = s[0] * py
@@ -221,6 +261,13 @@ command lay_rings(sites: list<list<int>>, wire: float, gap: float, foot: float,
         else:
             rings = append(rings, translate(mail_odd if s[2] == 1 else fold_odd,
                                             x, y + px / 2.0, 0.0))
+    if base > 0.0:
+        for t in base_tiles(sites, wire, gap):
+            rings = append(rings, translate(box(t[2], t[3], base), t[0], t[1], base / 2.0))
+        let high: float = base_gap() + 0.05
+        for t in base_ridges(sites, wire, gap):
+            rings = append(rings, translate(box(t[2], t[3], high + 0.2), t[0], t[1],
+                                            base + high / 2.0 - 0.1))
     emit union_all(rings)
 
 # ---- What to build ----------------------------------------------------------
@@ -278,14 +325,15 @@ command MAKE_GLOVE(
     cuff_length: float = 30.0, tip_ease: float = 4.0,
     stretch: float = 1.34, cuff_stretch: float = 1.34,
     thumb_pad: float = 1.05,
-    wire: float = 1.6, gap: float = 0.4, foot: float = 0.45, tab: float = 0.6
+    wire: float = 1.6, gap: float = 0.4, foot: float = 0.3, tab: float = 0.6,
+    base: float = 0.4
 ) -> solid:
     let sites: list<list<int>> = GLOVE_SITES(
         thumb_girth, index_girth, middle_girth, ring_girth, little_girth,
         thumb_length, index_length, middle_length, ring_length, little_length,
         palm_length, thumb_base, hand_girth, little_drop, cuff_length,
         tip_ease, stretch, cuff_stretch, thumb_pad, wire, gap)
-    emit lay_rings(sites, wire, gap, foot, tab)
+    emit lay_rings(sites, wire, gap, foot, tab, base)
 
 # One finger with an open end, to print first.  It checks the bed grip, that the
 # rings come free, that the tabs snap, and that the finger fits.
@@ -322,7 +370,7 @@ command finger_on(j: int, i: int, rows: int, length: float, px: float,
 
 command MAKE_TEST_FINGER(girth: float = 68.0, length: float = 50.0,
                          stretch: float = 1.34, wire: float = 1.6,
-                         gap: float = 0.4, foot: float = 0.45,
-                         tab: float = 0.6) -> solid:
+                         gap: float = 0.4, foot: float = 0.3,
+                         tab: float = 0.6, base: float = 0.4) -> solid:
     emit lay_rings(FINGER_SITES(girth, length, stretch, wire, gap),
-                   wire, gap, foot, tab)
+                   wire, gap, foot, tab, base)

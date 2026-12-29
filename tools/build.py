@@ -19,8 +19,11 @@ import time
 from pathlib import Path
 
 import fast_simplification
+import manifold3d
 import numpy as np
 import trimesh
+from shapely.geometry import box
+from shapely.ops import unary_union
 from yapcad.dsl import compile_and_run
 from yapcad.render.api import as_parts
 from yapcad.sdf import to_solid
@@ -32,7 +35,7 @@ import check  # noqa: E402
 DSL = Path(__file__).resolve().parent.parent / "glove.dsl"
 SITES = {"MAKE_GLOVE": "GLOVE_SITES", "MAKE_TEST_FINGER": "FINGER_SITES"}
 TRIANGLES = 1400                 # per pair of rings
-RING_ONLY = ("foot", "tab")
+RING_ONLY = ("foot", "tab", "base")
 
 
 def run(command, params):
@@ -98,6 +101,30 @@ def ring_mesh(kind, side, ring, cell):
     return mesh
 
 
+def solid_of(mesh):
+    s = manifold3d.Manifold(manifold3d.Mesh(np.asarray(mesh.vertices, np.float32),
+                                            np.asarray(mesh.faces, np.uint32)))
+    if s.status() != manifold3d.Error.NoError:
+        sys.exit(f"not a clean solid: {s.status()}")
+    return s
+
+
+def base_sheet(sites, wg, thick):
+    """The peel-off sheet and the ridges on it, as one mesh."""
+    def slab(command, z0, z1):
+        tiles = run(command, dict(wg, sites=sites.tolist()))
+        flat = unary_union([box(x - w / 2, y - l / 2, x + w / 2, y + l / 2)
+                            for x, y, w, l in tiles])
+        parts = list(getattr(flat, "geoms", [flat]))
+        m = trimesh.util.concatenate(
+            [trimesh.creation.extrude_polygon(p, z1 - z0) for p in parts])
+        return solid_of(m).translate((0, 0, z0)), len(parts), flat.area
+
+    sheet, pieces, area = slab("base_tiles", 0, thick)
+    ridges, lines, _ = slab("base_ridges", thick - 0.1, thick + run("base_gap", {}) + 0.05)
+    return sheet + ridges, pieces, lines, area
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--command", default="MAKE_GLOVE", choices=SITES)
@@ -114,7 +141,7 @@ def main():
         k, v = p.split("=", 1)
         params[k] = float(v)
     params = {k: float(v) for k, v in params.items()}
-    ring = {"wire": 1.6, "gap": 0.4, "foot": 0.45, "tab": 0.6}
+    ring = {"wire": 1.6, "gap": 0.4, "foot": 0.3, "tab": 0.6, "base": 0.4}
     ring.update({k: params[k] for k in ring if k in params})
 
     t = time.time()
@@ -147,6 +174,21 @@ def main():
                 c.apply_translation((x, y, 0.0))
                 parts.append(c)
     whole = trimesh.util.concatenate(parts)
+    if ring["base"] > 0:
+        sheet, pieces, lines, area = base_sheet(sites, wg, ring["base"])
+        ok &= check.line("base sheet is one piece", pieces == 1,
+                         f"{area / 100:.0f} cm2, {ring['base']} mm thick, {lines} ridges")
+        rings3 = solid_of(whole)
+        hold = (rings3 ^ sheet).volume() / 0.05 / len(sites)
+        wire_area = np.pi * wg["wire"] ** 2 / 4
+        ok &= check.line("base holds the rings, and lets go before they break",
+                         0.4 < hold / wire_area < 0.7,
+                         f"about {hold:.1f} mm2 a pair, against {wire_area:.1f} of wire")
+        both = rings3 + sheet
+        ok &= check.line("glove and base are one solid", len(both.decompose()) == 1, "")
+        volume = both.volume()
+        out = both.to_mesh()
+        whole = trimesh.Trimesh(out.vert_properties[:, :3], out.tri_verts, process=False)
 
     field = node_of(run(a.command, params))
     pick = np.random.default_rng(0).choice(len(whole.vertices),

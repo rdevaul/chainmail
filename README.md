@@ -7,8 +7,10 @@ PLA on a Bambu Lab X2D.
 
 ![The glove as it prints](docs/images/glove.png)
 
-At the default size it is 2,648 rings, 197 x 237 x 14 mm and about 173 g of PLA.
-The test finger has printed and worked on an X2D, with the smaller 0.3 mm foot. **The whole glove has not been
+At the default size it is 2,648 rings, 197 x 237 x 14 mm and about 192 g of PLA
+with its base sheet.
+The test finger has printed and worked on an X2D, printed straight on the bed
+without the base sheet. **The whole glove has not been
 printed yet**, so start with the test finger.
 
 ## How it works
@@ -23,7 +25,7 @@ lower one, so each upper ring starts exactly over the crown of the ring below.
   double ring is linked into both sheets, so it closes the edge.
 - **At the hem** nothing is joined, so the hand can go in.
 
-Every lower ring stands on the bed on its own flat foot.
+Every lower ring stands on its own flat foot, on a thin base sheet that peels off.
 
 Rows of rings run along the fingers and are printed bunched up. They open to
 about 1.42 times their printed width, which lets a finger go over its knuckle and
@@ -53,7 +55,8 @@ Other parameters, passed with `--param NAME=VALUE`:
 | `cuff_stretch` | 1.34 | the same for the cuff over the hand |
 | `thumb_pad` | 1.05 | room round the base of the thumb, as a multiple of what its girth needs |
 | `tab` | 0.6 | snap tab thickness; thinner snaps more easily |
-| `foot` | 0.45 | how much is trimmed off to stand each ring on the bed |
+| `base` | 0.4 | mm, thickness of the peel-off base sheet, 0 for none |
+| `foot` | 0.3 | how much is trimmed off to give each ring a flat foot |
 | `cuff_length`, `tip_ease`, `little_drop` | 30, 4, 8 | outline |
 
 ## Build
@@ -95,24 +98,27 @@ which printed ones are not.
 
 - PLA, 0.4 mm nozzle, 0.2 mm layers, 100% infill, **supports off**. The design
   holds itself up, and support would grow between the rings and jam them.
-- **Use a brim: outer only, 4 mm wide, 0.1 mm gap.** Each ring stands on its own
-  small foot, 1,468 of them in a large glove, and one that lifts can spoil the
-  print. The brims run together into one sheet that braces every foot, and it is
-  meant to peel off in one piece.
-- **Set elephant foot compensation to 0.** The usual 0.15 mm takes about a
-  quarter off feet this small.
-- Print the first layer at 20 mm/s, on a washed plate.
+- **The glove prints on a base sheet that peels off.** Without it a large glove
+  stands on 1,468 separate small feet, and the first layer strings: the nozzle
+  drags short strokes off the bed. The sheet is solid and 0.4 mm thick, so the
+  first layer is long lines side by side. Thin ridges on it hold each ring by
+  the ends of its foot. `base` sets the thickness, and `base=0` leaves the sheet out.
+- Keep 0.2 mm layers, first one included. The ridges are one layer tall.
+- Outer brim 4 mm with no gap, elephant foot compensation 0, and a first layer at
+  20 to 30 mm/s on a washed plate.
 - On a dual-nozzle X2D, use the main (left) nozzle, which is direct drive.
 
 `slicer/` has OrcaSlicer presets with all of this for the X2D: a process and a
 Bambu PLA Translucent filament. Import them with File > Import > Import Configs.
 They are untested on a printer so far.
 
-- The test finger sliced at about 1 h 25 min in PrusaSlicer with speeds guessed
+- The test finger sliced at about 1 h 50 min in PrusaSlicer with speeds guessed
   for the X2D. The glove has 17 times as many rings, so expect around a day.
   Bambu Studio will give a better figure.
 
-To free it, work the two sheets apart from the hem, then flex it row by row. Snap
+To free it, start at a fingertip corner and peel the base sheet back a ring at a
+time, cutting it into strips if that helps. Then work the two sheets
+apart from the hem and flex it row by row. Snap
 off any tab that is left before it goes near skin. The two faces are mirror
 images, so the same print fits either hand: print two for a pair.
 

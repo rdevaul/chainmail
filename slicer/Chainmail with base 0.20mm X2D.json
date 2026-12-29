@@ -1,14 +1,14 @@
 {
     "type": "process",
-    "name": "Chainmail 0.20mm X2D",
+    "name": "Chainmail with base 0.20mm X2D",
     "from": "User",
     "version": "2.5.0.0",
     "inherits": "0.20mm Standard @BBL X2D",
-    "print_settings_id": "Chainmail 0.20mm X2D",
+    "print_settings_id": "Chainmail with base 0.20mm X2D",
     "enable_support": "0",
     "brim_type": "outer_only",
     "brim_width": "4",
-    "brim_object_gap": "0.1",
+    "brim_object_gap": "0",
     "elefant_foot_compensation": "0",
     "initial_layer_speed": [
         "20",
@@ -19,12 +19,12 @@
         "20"
     ],
     "initial_layer_infill_speed": [
-        "20",
-        "20",
-        "20",
-        "20",
-        "20",
-        "20"
+        "30",
+        "30",
+        "30",
+        "30",
+        "30",
+        "30"
     ],
     "initial_layer_acceleration": [
         "300",
@@ -75,5 +75,6 @@
         "500"
     ],
     "sparse_infill_density": "100%",
-    "enable_prime_tower": "0"
+    "enable_prime_tower": "0",
+    "slow_down_layers": "6"
 }

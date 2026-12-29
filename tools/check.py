@@ -27,7 +27,7 @@ def crossings(loop, centre, normal, radius):
 class Model:
     """Ring centrelines, rebuilt from the pattern independently of the solid."""
 
-    def __init__(self, sites, pos, px, py, r, lean, h, wire, gap, foot, tab):
+    def __init__(self, sites, pos, px, py, r, lean, h, wire, gap, foot, tab, base=0.0):
         self.sites, self.pos, self.px, self.py = sites, pos, px, py
         self.r, self.wire, self.gap = r, wire, gap
         th, n = np.radians(lean), 240
@@ -115,10 +115,10 @@ class Model:
 
 
 def printable(mesh, kind, parity, layer=0.2):
-    """Slice one ring pair: every island must start on the bed or on a layer
-    below it, so the slicer has nothing to support."""
+    """Slice one ring pair: every island above the foot must start on
+    the layer below it, so the slicer has nothing to support."""
     from shapely.ops import unary_union
-    z = np.arange(layer / 2, mesh.bounds[1][2], layer)
+    z = np.arange(mesh.bounds[0][2] + layer / 2, mesh.bounds[1][2], layer)
     below, floating, first = None, 0, 0.0
     for k, s in enumerate(mesh.section_multiplane((0, 0, 0), (0, 0, 1), z)):
         polys = [] if s is None else list(s.polygons_full)
@@ -128,5 +128,5 @@ def printable(mesh, kind, parity, layer=0.2):
             floating += sum(not p.intersects(below) for p in polys)
         below = unary_union(polys)
     what = f"{'fold' if kind == 2 else 'mail'} pair, row {'odd' if parity else 'even'}"
-    return line(f"{what} prints unsupported", floating == 0 and mesh.bounds[0][2] > -0.05,
-                f"{floating} floating islands, {first:.1f} mm2 on the bed")
+    return line(f"{what} prints unsupported", floating == 0 and first > 0,
+                f"{floating} floating islands, {first:.1f} mm2 of foot")
