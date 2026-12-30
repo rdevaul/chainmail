@@ -182,7 +182,7 @@ def main():
         hold = (rings3 ^ sheet).volume() / 0.05 / len(sites)
         wire_area = np.pi * wg["wire"] ** 2 / 4
         ok &= check.line("base holds the rings, and lets go before they break",
-                         0.4 < hold / wire_area < 0.7,
+                         0.25 < hold / wire_area < 0.45,
                          f"about {hold:.1f} mm2 a pair, against {wire_area:.1f} of wire")
         both = rings3 + sheet
         ok &= check.line("glove and base are one solid", len(both.decompose()) == 1, "")

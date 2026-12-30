@@ -1,11 +1,11 @@
 {
     "type": "filament",
-    "name": "Chainmail PLA Translucent X2D",
+    "name": "Chainmail PLA Translucent X2D 65C bed",
     "from": "User",
     "version": "2.5.0.0",
     "inherits": "Bambu PLA Translucent @BBL X2D 0.4 nozzle",
     "filament_settings_id": [
-        "Chainmail PLA Translucent X2D"
+        "Chainmail PLA Translucent X2D 65C bed"
     ],
     "nozzle_temperature_initial_layer": [
         "230",
@@ -26,5 +26,11 @@
     ],
     "close_additional_fan_first_x_layers": [
         "3"
+    ],
+    "hot_plate_temp_initial_layer": [
+        "65"
+    ],
+    "hot_plate_temp": [
+        "60"
     ]
 }

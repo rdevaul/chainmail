@@ -9,9 +9,8 @@ PLA on a Bambu Lab X2D.
 
 At the default size it is 2,648 rings, 197 x 237 x 14 mm and about 192 g of PLA
 with its base sheet.
-The test finger has printed and worked on an X2D, printed straight on the bed
-without the base sheet. **The whole glove has not been
-printed yet**, so start with the test finger.
+The test finger has printed and worked on an X2D, with and without the base sheet.
+**The whole glove has not been printed yet**, so start with the test finger.
 
 ## How it works
 
@@ -105,19 +104,21 @@ which printed ones are not.
   the ends of its foot. `base` sets the thickness, and `base=0` leaves the sheet out.
 - Keep 0.2 mm layers, first one included. The ridges are one layer tall.
 - Outer brim 4 mm with no gap, elephant foot compensation 0, and a first layer at
-  20 to 30 mm/s on a washed plate.
+  20 to 30 mm/s on a washed plate at 65 °C.
 - On a dual-nozzle X2D, use the main (left) nozzle, which is direct drive.
 
 `slicer/` has OrcaSlicer presets with all of this for the X2D: a process and a
 Bambu PLA Translucent filament. Import them with File > Import > Import Configs.
-They are untested on a printer so far.
+Pick the filament preset by hand after the AMS has synced: the sync chooses the
+stock preset, which has a cooler bed. Check that the first layer reads 65 °C.
 
 - The test finger sliced at about 1 h 50 min in PrusaSlicer with speeds guessed
   for the X2D. The glove has 17 times as many rings, so expect around a day.
   Bambu Studio will give a better figure.
 
 To free it, start at a fingertip corner and peel the base sheet back a ring at a
-time, cutting it into strips if that helps. Then work the two sheets
+time, cutting it into strips if that helps. If it is stubborn, raise `base_notch()` in
+`glove.dsl`. Then work the two sheets
 apart from the hem and flex it row by row. Snap
 off any tab that is left before it goes near skin. The two faces are mirror
 images, so the same print fits either hand: print two for a pair.

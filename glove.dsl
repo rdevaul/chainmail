@@ -231,11 +231,17 @@ command base_tiles(sites: list<list<int>>, wire: float, gap: float) -> list<list
                                (s[1] + 0.5 * odd) * px, 3.0 * py, 1.2 * px])
     emit tiles
 
+# Length left open under the middle of each foot.  More makes the sheet easier
+# to peel, less holds the rings better while they print.  At 2.0 a finger printed
+# but the sheet was stubborn.
+command base_notch() -> float:
+    emit 2.6
+
 # The ridges on the sheet.  They run from foot to foot along a row and stop short
 # under the middle of each, so that a ring pair is held by both ends of its foot,
-# on about half the area of its wire, and lets go before the ring breaks.
+# on about a third of the area of its wire, and lets go before the ring breaks.
 command base_ridges(sites: list<list<int>>, wire: float, gap: float) -> list<list<float>>:
-    let notch: float = 2.0
+    let notch: float = base_notch()
     let half: float = 1.05 * ring_pitch(wire, gap) / 2.0
     let off: float = (half + notch / 2.0) / 2.0
     let ridges: list<list<float>> = []
