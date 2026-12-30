@@ -1,11 +1,11 @@
 {
     "type": "filament",
-    "name": "Chainmail Elegoo PLA+ X2D 65C bed",
+    "name": "Chainmail SUNLU PLA+ 2.0 X2D 65C bed",
     "from": "User",
     "version": "2.5.0.0",
     "inherits": "Generic PLA @BBL X2D 0.4 nozzle",
     "filament_settings_id": [
-        "Chainmail Elegoo PLA+ X2D 65C bed"
+        "Chainmail SUNLU PLA+ 2.0 X2D 65C bed"
     ],
     "nozzle_temperature_initial_layer": [
         "230",
@@ -34,10 +34,10 @@
         "60"
     ],
     "filament_vendor": [
-        "Elegoo"
+        "SUNLU"
     ],
     "filament_density": [
-        "1.25"
+        "1.21"
     ],
     "first_x_layer_fan_speed": [
         "0"
@@ -49,5 +49,13 @@
         "220",
         "220",
         "220"
+    ],
+    "filament_flow_ratio": [
+        "1.0",
+        "1.0",
+        "1.0",
+        "1.0",
+        "1.0",
+        "1.0"
     ]
 }
