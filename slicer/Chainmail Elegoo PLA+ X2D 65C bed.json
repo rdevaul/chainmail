@@ -1,0 +1,53 @@
+{
+    "type": "filament",
+    "name": "Chainmail Elegoo PLA+ X2D 65C bed",
+    "from": "User",
+    "version": "2.5.0.0",
+    "inherits": "Generic PLA @BBL X2D 0.4 nozzle",
+    "filament_settings_id": [
+        "Chainmail Elegoo PLA+ X2D 65C bed"
+    ],
+    "nozzle_temperature_initial_layer": [
+        "230",
+        "230",
+        "230",
+        "230",
+        "230",
+        "230"
+    ],
+    "textured_plate_temp_initial_layer": [
+        "65"
+    ],
+    "textured_plate_temp": [
+        "60"
+    ],
+    "close_fan_the_first_x_layers": [
+        "3"
+    ],
+    "close_additional_fan_first_x_layers": [
+        "3"
+    ],
+    "hot_plate_temp_initial_layer": [
+        "65"
+    ],
+    "hot_plate_temp": [
+        "60"
+    ],
+    "filament_vendor": [
+        "Elegoo"
+    ],
+    "filament_density": [
+        "1.25"
+    ],
+    "first_x_layer_fan_speed": [
+        "0"
+    ],
+    "nozzle_temperature": [
+        "220",
+        "220",
+        "220",
+        "220",
+        "220",
+        "220"
+    ]
+}

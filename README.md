@@ -107,8 +107,8 @@ which printed ones are not.
   20 to 30 mm/s on a washed plate at 65 °C.
 - On a dual-nozzle X2D, use the main (left) nozzle, which is direct drive.
 
-`slicer/` has OrcaSlicer presets with all of this for the X2D: a process and a
-Bambu PLA Translucent filament. Import them with File > Import > Import Configs.
+`slicer/` has OrcaSlicer presets with all of this for the X2D: a process, and
+filaments for Bambu PLA Translucent and Elegoo PLA+ (not printed with yet). Import them with File > Import > Import Configs.
 Pick the filament preset by hand after the AMS has synced: the sync chooses the
 stock preset, which has a cooler bed. Check that the first layer reads 65 °C.
 
